@@ -1,0 +1,7 @@
+ALARM at window 1655  -> outside seizure (false alarm)
+ALARM at window 1723  -> outside seizure (false alarm)
+ALARM at window 3005  -> INSIDE seizure (true detection)
+ALARM at window 3018  -> INSIDE seizure (true detection)
+ALARM at window 3031  -> INSIDE seizure (true detection)
+ALARM at window 3044  -> outside seizure (false alarm)
+ALARM at window 3074  -> outside seizure (false alarm)

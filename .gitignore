@@ -1,0 +1,16 @@
+# EEG recordings are downloaded with python/download_data.py
+data/*.edf
+data/alarm_live.txt
+build/
+__pycache__/
+*.vvp
+*.vcd
+# Vivado run folders
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+.Xil/
+*.jou
+*.log

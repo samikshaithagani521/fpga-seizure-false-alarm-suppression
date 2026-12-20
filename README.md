@@ -11,7 +11,19 @@ Wearable EEG seizure detectors raise too many false alarms: a single misclassifi
 
 The design is written in Verilog and targets the Artix-7 (`xc7a100tcsg324-1`) in Xilinx Vivado. It builds on the SVM/QDA seizure detector of [Alam et al., 2024](https://onlinelibrary.wiley.com/doi/10.1002/eng2.12812) and uses EEG data from the [CHB-MIT Scalp EEG Database](https://physionet.org/content/chbmit/1.0.0/).
 
-![Implementation flowchart](docs/flowchart.png)
+<p align="center"><img src="docs/flowchart.png" alt="Implementation flowchart" width="480"></p>
+
+## Hardware architecture
+
+| Persistence filter | Cross-validation gate |
+|---|---|
+| ![Persistence filter](docs/persistence_filter.png) | ![Cross-validation gate](docs/cross_validation_gate.png) |
+
+![Alarm decision FSM](docs/alarm_fsm.png)
+
+The classifier works on two features per 2 s window: **Hjorth mobility**, `sqrt(Var(x[i] − x[i−1]) / Var(x))`, and **SSI**, `Σ x²`. Seizure windows (green) have much higher SSI, which is why SSI also works as the second check in the gate:
+
+<p align="center"><img src="docs/feature_space.png" alt="Feature space" width="520"></p>
 
 ## Results
 
@@ -50,16 +62,15 @@ The stage cuts false alarms from 68 to 4 per hour and still catches the seizure.
 
 ## Repository layout
 
-```
-rtl/          persistence_filter, cross_validation_gate, alarm_decision_fsm,
-              alarm_uart_reporter, uart_tx, seizure_alarm_top
-tb/           unit testbenches + tb_system (streams all 3599 windows from stream.txt)
-constraints/  timing.xdc (100 MHz clock)
-python/       EEG features, LSVM, stream.txt generator, reference model, RTL check
-data/         stream.txt and expected_alarms.txt (EEG file is downloaded, not stored)
-reports/      Vivado utilization, timing and power reports
-docs/         block diagrams, feature plot, simulation waveform
-```
+| Folder | Contents |
+|---|---|
+| [`rtl/`](rtl) | `persistence_filter`, `cross_validation_gate`, `alarm_decision_fsm`, `alarm_uart_reporter`, `uart_tx`, `seizure_alarm_top` |
+| [`tb/`](tb) | Unit testbenches, plus `tb_system`, which streams all 3599 windows from `stream.txt` |
+| [`constraints/`](constraints) | `timing.xdc` (100 MHz clock) |
+| [`python/`](python) | EEG features, LSVM, `stream.txt` generator, reference model, RTL check |
+| [`data/`](data) | `stream.txt` and `expected_alarms.txt` (the EEG file is downloaded, not stored) |
+| [`reports/`](reports) | Vivado utilization, timing and power reports |
+| [`docs/`](docs) | Block diagrams, feature plot, simulation waveform |
 
 ## How to run
 
@@ -67,8 +78,8 @@ docs/         block diagrams, feature plot, simulation waveform
 
 ```
 pip install -r requirements.txt
-python python/download_data.py        # chb01_03.edf from PhysioNet, ~40 MB
-python python/run_pipeline.py --plots # writes data/stream.txt and data/expected_alarms.txt
+python python/download_data.py         # chb01_03.edf, ~40 MB
+python python/run_pipeline.py --plots  # writes data/stream.txt
 ```
 
 `stream.txt` has one line per window: `<classifier prediction> <ssi_scaled>`, where `ssi_scaled = round(SSI × 10⁹)`. The gate's default threshold of 2000 therefore means SSI ≥ 2 × 10⁻⁶ V². Use `--threshold` to try other values in the reference model.
